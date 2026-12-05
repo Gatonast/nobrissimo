@@ -28,6 +28,7 @@ const describe = (l) => [
 // foto do produto; sem foto cadastrada mostra uma ilustração provisória
 // BASE = pasta onde a página está (vazio no sistema; "/nobrissimo" no GitHub). NB_API = endereço do sistema quando a página está no GitHub.
 const BASE = window.NB_BASE || '';
+const NOBRE = document.documentElement.classList.contains('nobre'); // visual limpo da página do GitHub
 const photo = (p) => (p.image ? BASE + '/uploads/' + p.image
   : BASE + '/img/' + (p.kind === 'bebida' ? 'ph-drink.svg' : p.kind === 'side' ? 'ph-fries.svg' : p.drinks >= 2 ? 'ph-casal.svg' : p.drinks === 1 ? 'ph-combo.svg' : 'ph-burger.svg'));
 const img = (p) => {
@@ -80,8 +81,21 @@ function paint() {
   const featured = store.products.filter((p) => p.featured);
   const minFee = store.zones.length ? Math.min(...store.zones.map((z) => z.fee)) : null;
   const phoneDigits = String(store.phone || '').replace(/\D/g, '');
-  clear(root,
-    h('header', null,
+  const rows = [
+    h('div', { class: 'srow' }, h('span', { class: store.open ? 'ok' : 'mut' }, store.open ? 'Aberto agora' : 'Fechado no momento'),
+      h('span', { class: 'mut' }, minFee === null ? 'Taxa de entrega a combinar' : `Entrega a partir de ${brl(minFee)}`)),
+    store.phone ? h('div', { class: 'srow click', onClick: () => { if (phoneDigits) location.href = 'https://wa.me/55' + phoneDigits; } },
+      h('span', null, h('b', null, 'WhatsApp'), ' ', h('span', { class: 'mut' }, store.phone)), h('span', { class: 'go' }, '›')) : null,
+  ];
+  // visual "nobre" (página do GitHub): cabeçalho sóbrio, sem capa nem ilustrações; o do sistema mantém a capa
+  const head = NOBRE
+    ? h('header', { class: 'nb-head' },
+      h('div', { class: 'wrap' },
+        h('h1', { class: 'brand' }, 'Nobríssimo ', h('em', null, 'Burger')),
+        h('p', { class: 'sub' }, 'Hambúrguer artesanal · entrega e retirada'),
+        h('hr', { class: 'rule' }), rows),
+      h('div', { id: 'track', class: 'wrap' }))
+    : h('header', null,
       h('div', { class: 'cover' },
         h('div', { class: 'cover-t' }, 'Nobríssimo', h('span', null, 'Burger'), h('small', null, 'HAMBÚRGUER ARTESANAL')),
         h('div', { class: 'cover-art' }, ['ph-burger', 'ph-combo', 'ph-fries'].map((n) => h('img', { src: `${BASE}/img/${n}.svg`, alt: '' }))),
@@ -90,13 +104,12 @@ function paint() {
         h('div', { class: 'logo' }, 'NB'),
         h('h1', null, store.name || 'Nobríssimo Burger'),
         h('div', { class: 'sub' }, 'Hambúrguer artesanal · Delivery e retirada'),
-        h('div', { class: 'srow' }, h('span', { class: store.open ? 'ok' : 'mut' }, store.open ? 'Aberto agora' : 'Fechado no momento'),
-          h('span', { class: 'mut' }, minFee === null ? 'Taxa de entrega a combinar' : `Entrega a partir de ${brl(minFee)}`)),
-        store.phone ? h('div', { class: 'srow click', onClick: () => { if (phoneDigits) location.href = 'https://wa.me/55' + phoneDigits; } },
-          h('span', null, h('b', null, 'WhatsApp'), ' ', h('span', { class: 'mut' }, store.phone)), h('span', { class: 'go' }, '›')) : null),
-      h('div', { id: 'track' })),
+        rows),
+      h('div', { id: 'track' }));
+  clear(root,
+    head,
     h('main', { class: 'wrap' },
-      featured.length ? h('section', null, h('h2', { class: 'sec-title' }, 'Destaques'),
+      featured.length && !NOBRE ? h('section', null, h('h2', { class: 'sec-title' }, 'Destaques'),
         h('div', { class: 'hl' }, featured.map((p) => h('div', { class: 'hl-item', onClick: () => pick(p) },
           h('div', { class: 'hl-img' }, img(p)), h('span', { class: 'price' }, brl(p.price)), h('div', { class: 'nm' }, p.name))))) : null),
     tabs,
@@ -276,7 +289,7 @@ function openCart() {
       }
     });
     // Mesmo pedido em texto para o WhatsApp da loja (vale também com o sistema fora do ar)
-    const waBtn = h('button', { type: 'button', class: 'btn ' + (store.offline ? 'primary' : 'ghost') }, 'Pedir pelo WhatsApp');
+    const waBtn = h('button', { type: 'button', class: 'btn wa' + (store.offline ? ' primary' : '') }, 'Pedir pelo WhatsApp');
     waBtn.addEventListener('click', () => {
       const pay = store.payments.find((m) => m.code === payment)?.name || '';
       const a = [cust.street, cust.number, cust.complement, cust.neighborhood || store.zones.find((z) => String(z.id) === String(cust.zone_id))?.name].filter(Boolean).join(', ');
