@@ -1,0 +1,89 @@
+/* Visual "nobre" do cardápio (página do GitHub): off-white quente, serifada, dourado fosco, linhas finas.
+   Vale só com <html class="nobre">; o /cardapio do sistema continua com loja.css puro. */
+html.nobre {
+  --bg: #FAF7F2; --card: #FAF7F2; --ink: #1C1815; --muted: #5C544B; --line: #E4DACB;
+  --gold: #A67C2E; --gold-d: #7F5E1B; --ok: #1E7A45; --bad: #A33A2A; --wa: #1E7A45;
+  --serif: "Cormorant Garamond", "Libre Caslon Display", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.nobre body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.45; }
+.nobre :focus-visible { outline: 2px solid var(--gold-d); outline-offset: 2px; }
+.nobre .wrap { max-width: 720px; padding: 0 18px; }
+.nobre button, .nobre input, .nobre select, .nobre textarea { font-family: var(--sans); }
+
+/* cabeçalho */
+.nobre .nb-head { padding-top: 26px; }
+.nobre .brand { font-family: var(--serif); font-weight: 600; font-size: 38px; line-height: 1.05; letter-spacing: .01em; margin: 0; }
+.nobre .brand em { font-style: normal; color: var(--gold-d); }
+.nobre .nb-head .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.nobre .rule { height: 1px; width: 40px; margin: 14px 0 6px; border: 0; background: var(--gold); }
+.nobre .srow { margin-top: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.nobre .srow:first-of-type { border-top: 0; }
+.nobre .srow .go { font-size: 20px; }
+.nobre .srow.click { transition: background .15s; }
+.nobre .srow.click:hover { background: #0000000a; }
+.nobre .track { margin: 6px 0 0; background: transparent; border: 1px solid var(--gold); border-radius: 8px; }
+.nobre .track b { color: var(--gold-d); }
+
+/* categorias (barra fixa integrada ao cabeçalho) */
+.nobre .tabs { margin-top: 10px; gap: 4px; padding: 0 max(18px, calc(50% - 342px)); background: var(--bg); border-top: 1px solid var(--line); }
+.nobre .tab { padding: 14px 12px 12px; font-weight: 500; font-size: 14.5px; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+.nobre .tab:hover { color: var(--ink); }
+.nobre .tab.on { color: var(--ink); border-bottom-color: var(--gold); }
+.nobre .tab:first-child { margin-left: -12px; }
+
+/* lista de produtos: linhas planas, foto à direita, sem botão "+" */
+.nobre .cat { scroll-margin-top: 52px; }
+.nobre .cat h2 { font-family: var(--serif); font-weight: 600; font-size: 28px; line-height: 1.1; color: var(--ink); margin: 30px 0 4px; }
+.nobre .grid { grid-template-columns: 1fr; gap: 0; }
+.nobre .prod { background: transparent; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); padding: 18px 0; min-height: 0; transition: background .15s; }
+.nobre .prod:hover { background: #0000000a; }
+.nobre .prod:active { background: #00000012; }
+.nobre .prod-info b { font-size: 17px; font-weight: 600; }
+.nobre .prod-info p { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+.nobre .price { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.nobre .pimg { width: 104px; height: 104px; align-self: flex-start; }
+.nobre .pimg img { border-radius: 8px; border: 1px solid var(--line); background: #EDE5D8; }
+.nobre .add { display: none; }
+.nobre .foot { color: var(--muted); }
+
+/* sacola e navegação inferior */
+.nobre .bar button { background: var(--ink); color: #fff; border-radius: 8px; box-shadow: none; font-weight: 600; transition: background .15s; }
+.nobre .bar button:hover { background: #000; }
+.nobre .nav { background: var(--bg); border-top: 1px solid var(--line); }
+.nobre .nav button { font-family: var(--sans); font-weight: 500; transition: color .15s; }
+.nobre .nav button.on { color: var(--gold-d); }
+.nobre .nav .badge { background: var(--ink); }
+
+/* folhas: detalhe do item, sacola, finalização */
+.nobre .back { background: #1c181566; }
+.nobre .sheet { background: var(--bg); border-radius: 14px 14px 0 0; }
+.nobre .shero img { height: 230px; }
+.nobre .shero .x, .nobre .x { background: var(--bg); border: 1px solid var(--line); box-shadow: none; font-size: 15px; }
+.nobre .sheet-head h2 { font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.1; }
+.nobre .group h3 em { background: var(--ink); border-radius: 99px; }
+.nobre .group h3 em.opt-l { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.nobre .opt { border: 1px solid var(--line); background: #fff; border-radius: 8px; transition: border-color .15s, background .15s; }
+.nobre .opt:hover { border-color: var(--gold); }
+.nobre .opt.on { border-color: var(--gold); background: #fff; box-shadow: inset 0 0 0 1px var(--gold); color: var(--ink); }
+.nobre .step { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.nobre .step button { color: var(--ink); }
+.nobre .field input, .nobre .field select, .nobre .field textarea { border: 1px solid var(--line); background: #fff; border-radius: 8px; }
+.nobre .field input:focus, .nobre .field select:focus, .nobre .field textarea:focus { border-color: var(--gold); }
+.nobre .btn { border: 1px solid var(--line); border-radius: 8px; font-weight: 600; background: #fff; transition: background .15s, transform .15s; }
+.nobre .btn:active { transform: scale(.99); }
+.nobre .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.nobre .btn.primary:hover { background: #000; }
+.nobre .btn.wa, .nobre .btn.wa.primary { background: var(--wa); border-color: var(--wa); color: #fff; }
+.nobre .btn.wa:hover { background: #186a3b; }
+.nobre .btn.ghost { background: transparent; }
+.nobre .tot.big { border-top: 1px solid var(--line); }
+.nobre .err { background: #f6e6e2; color: var(--bad); border-radius: 8px; }
+.nobre .done h2 { font-family: var(--serif); font-weight: 600; }
+.nobre .stages div { background: #fff; border: 1px solid var(--line); border-radius: 8px; font-weight: 500; }
+.nobre .stages div.on { background: #fff; border-color: var(--gold); color: var(--ink); }
+.nobre .toast { border-radius: 8px; background: var(--ink); }
+.nobre .toast.bad { background: var(--bad); }
+
+@media (min-width: 640px) { .nobre .brand { font-size: 44px; } .nobre .sheet { border-radius: 14px; } }
+@media (prefers-reduced-motion: reduce) { .nobre *, .nobre .sheet { transition: none !important; animation: none !important; } .nobre { scroll-behavior: auto; } }
