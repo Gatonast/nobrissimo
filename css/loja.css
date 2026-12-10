@@ -30,6 +30,7 @@ img { display: block; }
 .srow .mut { color: var(--muted); }
 .srow .go { color: var(--muted); font-size: 18px; }
 .srow .ok { color: var(--ok); font-weight: 600; }
+.srow .ok .mut { font-weight: 500; } /* tempo de entrega ao lado do "Aberto agora" */
 .srow.click { cursor: pointer; }
 
 .track { margin: 12px 14px 0; background: #fff8e6; border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
