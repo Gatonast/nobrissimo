@@ -28,7 +28,7 @@ const describe = (l) => [
 // foto do produto; sem foto cadastrada mostra uma ilustração provisória
 // BASE = pasta onde a página está (vazio no sistema; "/nobrissimo" no GitHub). NB_API = endereço do sistema quando a página está no GitHub.
 const BASE = window.NB_BASE || '';
-const NOBRE = document.documentElement.classList.contains('nobre'); // visual limpo da página do GitHub
+const NOBRE = document.documentElement.classList.contains('nobre'); // visual limpo (GitHub e /cardapio do sistema)
 const photo = (p) => (p.image ? BASE + '/uploads/' + p.image
   : BASE + '/img/' + (p.kind === 'bebida' ? 'ph-drink.svg' : p.kind === 'side' ? 'ph-fries.svg' : p.drinks >= 2 ? 'ph-casal.svg' : p.drinks === 1 ? 'ph-combo.svg' : 'ph-burger.svg'));
 const img = (p) => {
@@ -82,7 +82,8 @@ function paint() {
   const minFee = store.zones.length ? Math.min(...store.zones.map((z) => z.fee)) : null;
   const phoneDigits = String(store.phone || '').replace(/\D/g, '');
   const rows = [
-    h('div', { class: 'srow' }, h('span', { class: store.open ? 'ok' : 'mut' }, store.open ? 'Aberto agora' : 'Fechado no momento'),
+    h('div', { class: 'srow' }, h('span', { class: store.open ? 'ok' : 'mut' }, store.open ? 'Aberto agora' : 'Fechado no momento',
+      store.open && store.eta_delivery ? h('span', { class: 'mut' }, ` · ${String(store.eta_delivery).replace('-', '–')} min`) : null),
       h('span', { class: 'mut' }, minFee === null ? 'Taxa de entrega a combinar' : `Entrega a partir de ${brl(minFee)}`)),
     store.phone ? h('div', { class: 'srow click', onClick: () => { if (phoneDigits) location.href = 'https://wa.me/55' + phoneDigits; } },
       h('span', null, h('b', null, 'WhatsApp'), ' ', h('span', { class: 'mut' }, store.phone)), h('span', { class: 'go' }, '›')) : null,
@@ -353,7 +354,7 @@ function paintTrack() {
   const box = document.getElementById('track');
   if (!box) return;
   if (!status || !last) return clear(box);
-  const label = status.canceled ? 'Cancelado' : STEPS.find(([k]) => k === status.stage)?.[1] || '';
+  const label = status.refused ? 'Recusado' : status.canceled ? 'Cancelado' : STEPS.find(([k]) => k === status.stage)?.[1] || '';
   clear(box, h('div', { class: 'track', onClick: showTrack }, h('span', null, `Pedido #${status.num}`), h('b', null, label)));
 }
 
@@ -363,7 +364,8 @@ function showTrack() {
   const idx = steps.findIndex(([k]) => k === status.stage);
   const back = sheet(h('div', { class: 'done' },
     h('h2', null, `Pedido #${status.num}`),
-    status.canceled ? h('p', { class: 'err' }, 'Este pedido foi cancelado. Chame no WhatsApp se precisar.')
+    status.refused ? h('p', { class: 'err' }, `A loja não conseguiu aceitar este pedido${status.reason ? ` (${status.reason.toLowerCase()})` : ''}. Chame no WhatsApp se precisar.`)
+      : status.canceled ? h('p', { class: 'err' }, 'Este pedido foi cancelado. Chame no WhatsApp se precisar.')
       : h('div', { class: 'stages' }, steps.map(([k, label], i) => h('div', { class: i < idx ? 'past' : i === idx ? 'on' : '' }, (i < idx ? '✔ ' : '') + label))),
     h('p', { class: 'muted' }, 'Atualiza sozinho.'),
     h('button', { class: 'btn primary', style: { width: '100%' }, onClick: () => back.remove() }, 'Fechar')));
