@@ -1,5 +1,6 @@
-/* Visual "nobre" do cardápio (página do GitHub): off-white quente, serifada, dourado fosco, linhas finas.
-   Vale só com <html class="nobre">; o /cardapio do sistema continua com loja.css puro. */
+/* Visual "nobre" do cardápio: off-white quente, serifada, dourado fosco, linhas finas.
+   Vale com <html class="nobre">: na página do GitHub e, desde 10/12/2026, também no /cardapio do sistema
+   (o usuário pediu um só cardápio com este estilo; a capa dourada antiga não é mais usada). */
 html.nobre {
   --bg: #FAF7F2; --card: #FAF7F2; --ink: #1C1815; --muted: #5C544B; --line: #E4DACB;
   --gold: #A67C2E; --gold-d: #7F5E1B; --ok: #1E7A45; --bad: #A33A2A; --wa: #1E7A45;
