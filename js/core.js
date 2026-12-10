@@ -98,6 +98,7 @@ export const minutesSince = (s) => (s ? Math.max(0, Math.floor((Date.now() - par
 export function elapsed(s) {
   const m = minutesSince(s);
   if (m < 60) return `${m} min`;
+  if (m >= 1440) return `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;
   return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 }
 export function isoDate(d = new Date()) {
@@ -112,7 +113,9 @@ export function addDays(iso, n) {
 export const CHANNEL = { mesa: 'Mesa', balcao: 'Balcão', delivery: 'Delivery' };
 export const STAGE = { novo: 'Novo', preparo: 'Em preparo', pronto: 'Pronto', saiu: 'Saiu p/ entrega', entregue: 'Concluído' };
 export const KDSST = { novo: 'Na fila', preparo: 'Preparando', pronto: 'Pronto', entregue: 'Entregue' };
-export const ROLE = { admin: 'Administrador', caixa: 'Caixa', garcom: 'Garçom', cozinha: 'Cozinha' };
+/** Mesas ficam escondidas enquanto não há salão. Mude para true quando abrir o restaurante físico. */
+export const USE_TABLES = false;
+export const ROLE ={ admin: 'Administrador', caixa: 'Caixa', garcom: 'Garçom', cozinha: 'Cozinha' };
 
 export function orderTitle(o) {
   if (o.channel === 'mesa') return `Mesa ${o.table_number}${o.label ? ' · ' + o.label : ''}`;
@@ -139,13 +142,51 @@ export function beep(times = 1, freq = 880) {
       o.connect(g); g.connect(actx.destination);
       const t = actx.currentTime + i * 0.28;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
       o.start(t); o.stop(t + 0.24);
     }
   } catch { /* sem áudio */ }
 }
 
+// Alarme de pedido novo: toque suave de três notas, repetido até alguém clicar em parar.
+// O ciclo (toque + pausa, 3 s) vira um som em loop, que não falha com a aba em segundo plano.
+let ringSrc;
+let ringBuf;
+const audio = () => { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); return actx; };
+function ringBuffer() {
+  if (ringBuf) return ringBuf;
+  const sr = audio().sampleRate;
+  ringBuf = audio().createBuffer(1, sr * 3, sr);
+  const data = ringBuf.getChannelData(0);
+  [[659.25, 0], [830.61, 0.18], [987.77, 0.36]].forEach(([freq, start]) => { // mi, sol#, si
+    for (let i = Math.round(sr * start); i < data.length; i++) {
+      const t = i / sr - start;
+      const tone = Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(4 * Math.PI * freq * t);
+      data[i] += 0.3 * tone * Math.min(1, t * 100) * Math.exp(-t * 3.5);
+    }
+  });
+  return ringBuf;
+}
+/** O navegador só deixa tocar depois de um clique na página. Devolve true se o som está liberado. */
+export function soundReady() {
+  try { if (audio().state === 'suspended') audio().resume(); return audio().state === 'running'; } catch { return false; }
+}
+export function startAlarm() {
+  try {
+    soundReady();
+    if (ringSrc) return;
+    ringSrc = audio().createBufferSource();
+    ringSrc.buffer = ringBuffer();
+    ringSrc.loop = true;
+    ringSrc.connect(audio().destination);
+    ringSrc.start();
+  } catch { /* sem áudio */ }
+}
+export function stopAlarm() {
+  try { ringSrc?.stop(); } catch { /* já parado */ }
+  ringSrc = null;
+}
 // ---------------------------------------------------------------- modais
 export function modal({ title, body, actions = [], wide = false, onClose }) {
   const back = h('div', { class: 'modal-back' });
@@ -269,7 +310,7 @@ export function table(cols, data, { empty = 'Nada por aqui ainda.', onRow, foot 
   return h('div', { class: 'table-wrap' }, h('table', { class: 'tbl' },
     h('thead', null, h('tr', null, cols.map((c) => h('th', { class: c.align === 'right' ? 'r' : '' }, c.label)))),
     h('tbody', null, data.map((r) => h('tr', { class: onRow ? 'click' : '', onClick: onRow ? () => onRow(r) : null },
-      cols.map((c) => h('td', { class: (c.align === 'right' ? 'r ' : '') + (c.class || '') }, c.render ? c.render(r) : r[c.key]))))),
+      cols.map((c) => h('td', { class: (c.align === 'right' ? 'r ' : '') + (c.class || ''), 'data-label': c.label || null }, c.render ? c.render(r) : r[c.key]))))),
     foot ? h('tfoot', null, h('tr', null, foot.map((f) => h('td', { class: 'r' }, f)))) : null));
 }
 
