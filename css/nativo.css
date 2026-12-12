@@ -1,0 +1,106 @@
+/* Sensação de aplicativo, para a gestão e o cardápio. Carregado por último.
+   Animações só com transform e opacity, entre 150 e 300 ms. */
+:root { --ease: cubic-bezier(.22, .8, .3, 1); }
+
+/* ------------------------------------------------ toque */
+html { -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; }
+.main, .sheet, .modal-body, .catalog, .order-panel { overscroll-behavior: contain; }
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable], .copiavel, .copiavel *, .op-customer, .op-customer *, .ocard-addr, .ocard-addr *,
+.chave, .tbl td, .tbl td *, blockquote, pre, .health-bar { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+/* contorno só para quem navega pelo teclado */
+:focus:not(:focus-visible) { outline: none; }
+
+button, a.btn, .chip, .tab, .tabbar-item, .nav-item, .prod, .list-item, .more-item, .stage-tab, .flow-step, a.pill {
+  transition: transform 150ms var(--ease), opacity 150ms var(--ease);
+}
+.btn:active, .key:active, .chip:active, .tab:active, .tabbar-item:active, .nav-item:active, .act:active, .prod:active,
+.list-item:active, .more-item:active, .stage-tab:active, .pay-m:active, .pill:active, .bar-btn:active, .icon-btn:active,
+.flow-step:active, button.opt:active, .nobre .bar button:active, .nobre .nav button:active, .nobre .prod:active,
+.nobre .btn:active, .step button:active, .qty-ctl button:active, .seg button:active { transform: scale(.97); }
+.btn:disabled:active { transform: none; }
+
+/* sem zoom ao tocar num campo no iPhone, e alvos de pelo menos 44 px */
+@media (pointer: coarse), (max-width: 900px) {
+  input:not([type=checkbox]):not([type=range]), select, textarea { font-size: 16px !important; min-height: 44px; }
+  .btn, .btn.sm, .chip, .tab, .seg button, .pill, .hist-tab, .addr-chip, .eta-edit, .eta-store { min-height: 44px; }
+  .icon-btn, .icon-btn.sm, .act, .bar-btn, .x, .qty-ctl button, .nobre .step button, .nobre .x { min-width: 44px; min-height: 44px; }
+  .switch::before { content: ""; position: absolute; inset: -11px -4px; }
+  .store-pill { min-width: 44px; justify-content: center; }
+}
+
+/* ------------------------------------------------ telas que entram (sem piscar) */
+.page { min-width: 0; }
+.page[hidden] { display: none; }
+body[data-view=pedido] .page { height: 100%; }
+.page.enter { animation: nb-page 220ms var(--ease) backwards; }
+@keyframes nb-page { from { opacity: 0; transform: translateX(14px); } }
+.page.enter :is(.card, .kpi, .ocard, .flow-step, .tbl tbody tr, .tcard), .more-grid > *, .entrando .nobre-item {
+  animation: nb-rise 220ms var(--ease) backwards;
+}
+.page.enter :is(.card, .kpi, .ocard, .flow-step, .tbl tbody tr, .tcard, .nobre-item):nth-child(2), .more-grid > :nth-child(2), .entrando .nobre-item:nth-child(2) { animation-delay: 30ms; }
+.page.enter :is(.card, .kpi, .ocard, .flow-step, .tbl tbody tr, .tcard):nth-child(3), .more-grid > :nth-child(3), .entrando .nobre-item:nth-child(3) { animation-delay: 60ms; }
+.page.enter :is(.card, .kpi, .ocard, .flow-step, .tbl tbody tr, .tcard):nth-child(4), .more-grid > :nth-child(4), .entrando .nobre-item:nth-child(4) { animation-delay: 90ms; }
+.page.enter :is(.card, .kpi, .ocard, .tbl tbody tr, .tcard):nth-child(5), .more-grid > :nth-child(5), .entrando .nobre-item:nth-child(5) { animation-delay: 120ms; }
+.page.enter :is(.card, .kpi, .ocard, .tbl tbody tr, .tcard):nth-child(n+6), .more-grid > :nth-child(n+6), .entrando .nobre-item:nth-child(n+6) { animation-delay: 150ms; }
+@keyframes nb-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* ------------------------------------------------ janelas: sobem de baixo no celular */
+.modal-back { animation: nb-fade 180ms var(--ease); }
+.modal { animation: nb-pop 220ms var(--ease); }
+.modal-out { position: fixed; inset: 0; background: rgba(15, 18, 25, .5); display: grid; place-items: center; padding: 16px; z-index: 50; pointer-events: none; animation: nb-gone 180ms var(--ease) forwards; }
+.modal-out .modal { animation: nb-drop 180ms var(--ease) forwards; }
+@keyframes nb-fade { from { opacity: 0; } }
+@keyframes nb-gone { to { opacity: 0; } }
+@keyframes nb-pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes nb-drop { to { transform: translateY(24px); } }
+@keyframes nb-sheet { from { transform: translateY(100%); } }
+@keyframes nb-sheet-out { to { transform: translateY(100%); } }
+@media (max-width: 900px) {
+  .modal-back, .modal-out { padding: 0; place-items: end center; }
+  .modal, .modal.wide { max-width: 640px; border-radius: 22px 22px 0 0; max-height: 92vh; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); animation: nb-sheet 260ms var(--ease); }
+  .modal-head { position: relative; padding-top: 22px; }
+  .modal-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-2, #d8d2c6); }
+  .modal-out .modal { animation: nb-sheet-out 180ms var(--ease) forwards; }
+}
+.back { animation: nb-fade 180ms var(--ease); }
+.sheet { animation: nb-sheet 260ms var(--ease); }
+.back.out { animation: nb-gone 200ms var(--ease) forwards; pointer-events: none; }
+.back.out .sheet { animation: nb-sheet-out 200ms var(--ease) forwards; }
+@media (min-width: 640px) { .sheet { animation: nb-pop 220ms var(--ease); } .back.out .sheet { animation: nb-drop 200ms var(--ease) forwards; } }
+
+/* ------------------------------------------------ cabeçalho da gestão que encolhe */
+:root { --bar: calc(58px + env(safe-area-inset-top)); }
+.stage { position: relative; grid-template-rows: minmax(0, 1fr); }
+.topbar { position: absolute; top: 0; left: 0; right: 0; height: var(--bar); z-index: 20; background: transparent; border-bottom: 0;
+  padding-top: env(safe-area-inset-top); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+.topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-bottom: 1px solid var(--line); transform-origin: top; transition: transform 220ms var(--ease); }
+.topbar > * { transition: transform 220ms var(--ease); }
+.stage.rolou .topbar::before { transform: scaleY(.82); box-shadow: 0 6px 16px rgba(0, 0, 0, .08); }
+.stage.rolou .topbar > * { transform: translateY(-5px) scale(.92); }
+.stage.rolou .topbar > .grow { transform: none; }
+.stage > .main { grid-row: 1; padding-top: calc(var(--bar) + 16px); }
+body[data-view=pedido] .stage > .main { padding-top: var(--bar); }
+
+/* ------------------------------------------------ carregando: esqueleto no lugar de "aguarde" */
+.skel-page { display: grid; gap: 12px; }
+.skel { height: 74px; border-radius: 14px; background: var(--neutral, #ece5d8); animation: nb-skel 1.2s ease-in-out infinite; }
+.skel.title { height: 28px; width: 45%; border-radius: 8px; }
+.skel.photo { height: 104px; border-radius: 10px; }
+@keyframes nb-skel { 50% { opacity: .45; } }
+
+/* ------------------------------------------------ tela de abertura */
+#splash { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: #1b1916; transition: opacity 240ms var(--ease); animation: nb-gone 300ms ease 4s forwards; pointer-events: none; }
+#splash img { width: 96px; height: 96px; border-radius: 24px; animation: nb-pop 300ms var(--ease); }
+#splash.fim { opacity: 0; }
+
+/* ------------------------------------------------ troca de tema */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  #splash { animation-delay: 4s !important; }
+}
