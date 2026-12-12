@@ -194,7 +194,8 @@ export function modal({ title, body, actions = [], wide = false, onClose }) {
   const close = () => {
     if (closed) return;
     closed = true;
-    back.remove();
+    back.className = 'modal-out'; // some com animação, já sem contar como janela aberta
+    setTimeout(() => back.remove(), 190);
     document.removeEventListener('keydown', onKey);
     onClose && onClose();
   };
@@ -315,7 +316,7 @@ export function table(cols, data, { empty = 'Nada por aqui ainda.', onRow, foot 
 }
 
 export function kpi(label, value, sub, tone = '') {
-  return h('div', { class: 'kpi ' + tone }, h('div', { class: 'kpi-label' }, label), h('div', { class: 'kpi-value' }, value), sub ? h('div', { class: 'kpi-sub' }, sub) : null);
+  return h('div', { class: 'kpi ' + tone }, h('div', { class: 'kpi-label' }, label), h('div', { class: 'kpi-value', 'data-num': 'kpi:' + label }, value), sub ? h('div', { class: 'kpi-sub' }, sub) : null);
 }
 
 export function badge(text, tone = '') {
