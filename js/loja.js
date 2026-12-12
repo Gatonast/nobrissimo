@@ -1,5 +1,6 @@
 // Cardápio online de delivery da Nobríssimo Burger. O pedido cai direto no sistema (quadro de delivery e cozinha).
 import { h, clear, GET, POST, brl, toast } from './core.js';
+import { splashDone, skeleton, watchNumbers } from './nativo.js';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -44,7 +45,28 @@ const ICON = {
   bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
 };
 
+// Tema: Automático (segue o celular), Claro ou Escuro
+const THEMES = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
+function themeButton() {
+  return h('button', { type: 'button', class: 'tema-btn', 'aria-label': 'Tema claro ou escuro', onClick: themeSheet },
+    h('span', { html: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>' }));
+}
+function themeSheet() {
+  const opts = h('div', { class: 'opts' });
+  const draw = () => clear(opts, THEMES.map(([v, label]) => h('button', {
+    type: 'button', class: 'opt' + (window.NBTheme.get() === v ? ' on' : ''), onClick: () => { window.NBTheme.set(v); draw(); },
+  }, label)));
+  draw();
+  const back = sheet(
+    h('div', { class: 'sheet-head' }, h('h2', null, 'Aparência'), h('button', { class: 'x', onClick: () => back.remove(), 'aria-label': 'Fechar' }, '✕')),
+    opts,
+    h('p', { class: 'muted' }, 'Automático acompanha o tema do seu celular.'));
+}
+
 async function init() {
+  const loading = root.querySelector('.loading');
+  if (loading) { const s = skeleton(5); s.classList.add('wrap'); loading.replaceWith(s); }
+  splashDone();
   try {
     store = await GET('/public/store');
   } catch (e) {
@@ -62,6 +84,9 @@ async function init() {
   cart = cart.filter((l) => byId(l.product_id) && l.drinks.every(byId) && l.extras.every(byId)); // some o que saiu do cardápio
   persist();
   paint();
+  watchNumbers();
+  root.classList.add('entrando'); // itens entram em cascata só na primeira vez
+  setTimeout(() => root.classList.remove('entrando'), 450);
   const add = new URLSearchParams(location.search).get('add'); // vindo da página do GitHub: abre o item direto
   if (add) {
     history.replaceState(null, '', location.pathname);
@@ -91,7 +116,7 @@ function paint() {
   // visual "nobre" (página do GitHub): cabeçalho sóbrio, sem capa nem ilustrações; o do sistema mantém a capa
   const head = NOBRE
     ? h('header', { class: 'nb-head' },
-      h('div', { class: 'wrap' },
+      h('div', { class: 'wrap' }, themeButton(),
         h('h1', { class: 'brand' }, 'Nobríssimo ', h('em', null, 'Burger')),
         h('p', { class: 'sub' }, 'Hambúrguer artesanal · entrega e retirada'),
         h('hr', { class: 'rule' }), rows),
@@ -108,6 +133,8 @@ function paint() {
         rows),
       h('div', { id: 'track' }));
   clear(root,
+    NOBRE ? h('div', { class: 'mini-head' }, h('div', { class: 'wrap' },
+      h('b', { onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, 'Nobríssimo ', h('em', null, 'Burger')), themeButton())) : null,
     head,
     h('main', { class: 'wrap' },
       featured.length && !NOBRE ? h('section', null, h('h2', { class: 'sec-title' }, 'Destaques'),
@@ -119,7 +146,7 @@ function paint() {
         h('h2', null, c.name),
         h('div', { class: 'grid' }, store.products.filter((p) => p.category_id === c.id).map(card)))),
       h('p', { class: 'foot' }, h('b', null, '@Nobrissimoburger'), h('br'), store.phone || '')),
-    n && store.open ? h('div', { class: 'bar' }, h('button', { onClick: openCart }, h('span', null, `Ver sacola (${n})`), h('b', null, brl(subtotal())))) : null,
+    n && store.open ? h('div', { class: 'bar' }, h('button', { onClick: openCart }, h('span', { 'data-num': 'sacola-qtd' }, `Ver sacola (${n})`), h('b', { 'data-num': 'sacola' }, brl(subtotal())))) : null,
     h('div', { class: 'nav' }, h('div', { class: 'nav-in' },
       h('button', { class: 'on', onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, h('span', { html: ICON.home }), 'Início'),
       h('button', { onClick: () => (status ? showTrack() : toast('Você ainda não fez nenhum pedido')) }, h('span', { html: ICON.orders }), 'Pedidos'),
@@ -128,8 +155,10 @@ function paint() {
   // destaca a aba da categoria que está na tela
   if (onScroll) window.removeEventListener('scroll', onScroll);
   onScroll = () => {
+    // cabeçalho grande saiu da tela: entra o cabeçalho compacto
+    document.body.classList.toggle('rolou', NOBRE && tabs.getBoundingClientRect().top <= 52);
     let cur = cats[0]?.id;
-    for (const c of cats) if (document.getElementById('cat-' + c.id).getBoundingClientRect().top <= 90) cur = c.id;
+    for (const c of cats) if (document.getElementById('cat-' + c.id).getBoundingClientRect().top <= 140) cur = c.id;
     tabs.querySelectorAll('.tab').forEach((b) => {
       const on = Number(b.dataset.cat) === cur;
       b.classList.toggle('on', on);
@@ -137,13 +166,14 @@ function paint() {
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
 const pick = (p) => store.open && (p.kind !== 'main' ? quickAdd(p) : openProduct(p)); // bebida e acompanhamento entram direto
 
 function card(p) {
   const inCart = cart.filter((l) => l.product_id === p.id).reduce((s, l) => s + l.qty, 0);
-  return h('div', { class: 'prod', onClick: () => pick(p) },
+  return h('div', { class: 'prod nobre-item', onClick: () => pick(p) },
     h('div', { class: 'prod-info' }, h('b', null, p.name), p.description ? h('p', null, p.description) : null, h('span', { class: 'price' }, brl(p.price))),
     h('div', { class: 'pimg' }, img(p),
       store.open ? h('button', { class: 'add' + (inCart ? ' has' : ''), 'aria-label': `Adicionar ${p.name}` }, inCart || '+') : null));
@@ -162,6 +192,10 @@ function sheet(...content) {
   const back = h('div', { class: 'back' });
   back.addEventListener('click', (e) => { if (e.target === back) back.remove(); });
   back.append(h('div', { class: 'sheet' }, content));
+  back.remove = () => { // fecha deslizando para baixo
+    back.classList.add('out');
+    setTimeout(() => Element.prototype.remove.call(back), 210);
+  };
   document.body.append(back);
   return back;
 }
@@ -245,7 +279,7 @@ function openCart() {
     const drawSum = () => clear(sum,
       h('div', { class: 'tot' }, h('span', null, 'Subtotal'), h('span', null, brl(subtotal()))),
       mode === 'entrega' ? h('div', { class: 'tot' }, h('span', null, 'Entrega'), h('span', null, store.zones.length ? (cust.zone_id ? brl(fee()) : 'escolha o bairro') : 'a combinar')) : null,
-      h('div', { class: 'tot big' }, h('span', null, 'Total'), h('span', null, brl(subtotal() + fee()))));
+      h('div', { class: 'tot big' }, h('span', null, 'Total'), h('span', { 'data-num': 'total-pedido' }, brl(subtotal() + fee()))));
     const addr = h('div', { style: { display: 'grid', gap: '10px' } });
     const drawAddr = () => clear(addr,
       mode === 'entrega' ? [
