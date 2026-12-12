@@ -1,16 +1,23 @@
 <!doctype html>
 <html lang="pt-BR" class="nobre"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FAF7F2">
+<meta name="theme-color" content="#FAF7F2" data-light="#FAF7F2" data-dark="#171512">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nobríssimo">
+<link rel="manifest" href="cardapio.webmanifest">
+<link rel="apple-touch-icon" href="img/nb-180.png">
+<script src="js/tema.js?v=cb128ff0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <title>Nobríssimo Burger — Cardápio</title>
 <meta name="description" content="Hambúrguer artesanal, combos e batata. Peça pelo site ou pelo WhatsApp.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/loja.css?v=02a01a4b">
-<link rel="stylesheet" href="css/nobre.css?v=02a01a4b">
+<link rel="stylesheet" href="css/loja.css?v=cb128ff0">
+<link rel="stylesheet" href="css/nobre.css?v=cb128ff0">
+<link rel="stylesheet" href="css/nativo.css?v=cb128ff0">
 </head><body>
+<div id="splash" aria-hidden="true"><img src="img/nb-192.png" alt=""></div>
 <div id="loja"><p class="loading">Carregando cardápio…</p></div>
 <script type="module">
 // pasta da página ("/nobrissimo" no GitHub) e endereço do sistema (só se estiver no ar agora)
@@ -26,6 +33,6 @@ try {
     window.NB_API = u;
   }
 } catch { /* sistema fora do ar: cardápio salvo + WhatsApp */ }
-await import('./js/loja.js?v=02a01a4b');
+await import('./js/loja.js?v=cb128ff0');
 </script>
 </body></html>
