@@ -88,3 +88,48 @@ html.nobre {
 
 @media (min-width: 640px) { .nobre .brand { font-size: 44px; } .nobre .sheet { border-radius: 14px; } }
 @media (prefers-reduced-motion: reduce) { .nobre *, .nobre .sheet { transition: none !important; animation: none !important; } .nobre { scroll-behavior: auto; } }
+
+/* ------------------------------------------------ cabeçalho compacto e botão de tema */
+.nobre .nb-head { padding-top: calc(26px + env(safe-area-inset-top)); }
+.nobre .nb-head > .wrap { position: relative; }
+.tema-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; padding: 0; }
+.tema-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.tema-btn svg path { fill: currentColor; stroke: none; }
+.nb-head .tema-btn { position: absolute; right: 18px; top: -6px; }
+.nobre .mini-head { position: fixed; left: 0; right: 0; top: 0; z-index: 15; background: var(--bg); padding-top: env(safe-area-inset-top); transform: translateY(-100%); visibility: hidden; transition: transform 220ms var(--ease), visibility 0s 220ms; }
+.nobre .mini-head .wrap { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.nobre .mini-head b { font-family: var(--serif); font-size: 23px; font-weight: 600; cursor: pointer; }
+.nobre .mini-head em { font-style: normal; color: var(--gold-d); }
+.nobre body.rolou .mini-head { transform: none; visibility: visible; transition: transform 220ms var(--ease); }
+.nobre .tabs { top: calc(52px + env(safe-area-inset-top)); }
+.nobre .cat { scroll-margin-top: 104px; }
+.nobre .tab { min-height: 44px; }
+
+/* ------------------------------------------------ modo escuro: carvão quente, dourado aceso */
+html.nobre { color-scheme: light; --surface: #fff; --photo-bg: #EDE5D8; --cta: var(--ink); --cta-ink: #fff; --hover: #0000000a; --veil: #1c181566; }
+html.nobre[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171512; --card: #171512; --ink: #f2ede3; --muted: #b3aa9b; --line: #37322a;
+  --gold: #d3ab5c; --gold-d: #e8c67f; --ok: #63cc8d; --bad: #f4938a; --wa: #1f7d49;
+  --surface: #221f1a; --photo-bg: #2a2620; --cta: #d3ab5c; --cta-ink: #1b1710; --hover: #ffffff0d; --veil: #000000a6;
+}
+.nobre .opt, .nobre .opt.on, .nobre .step, .nobre .btn, .nobre .stages div, .nobre .stages div.on,
+.nobre .field input, .nobre .field select, .nobre .field textarea { background: var(--surface); color: var(--ink); }
+.nobre .btn.primary, .nobre .btn.primary:hover, .nobre .bar button, .nobre .bar button:hover { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); }
+.nobre .btn.wa, .nobre .btn.wa.primary, .nobre .btn.wa:hover { background: var(--wa); border-color: var(--wa); color: #fff; }
+.nobre .btn.ghost { background: transparent; }
+.nobre .group h3 em, .nobre .nav .badge { background: var(--cta); color: var(--cta-ink); }
+.nobre .group h3 em.opt-l { background: transparent; color: var(--muted); }
+.nobre .srow.click:hover, .nobre .prod:hover { background: var(--hover); }
+.nobre .pimg img { background: var(--photo-bg); }
+.nobre .back { background: var(--veil); }
+.nobre .toast { background: #2f2a23; color: #fff; }
+.nobre .toast.bad { background: #b02a2a; }
+html.nobre[data-theme="dark"] .price { color: var(--gold-d); }
+html.nobre[data-theme="dark"] .pimg img, html.nobre[data-theme="dark"] .shero img, html.nobre[data-theme="dark"] .hl-img img { filter: brightness(.86) saturate(.95); }
+html.nobre[data-theme="dark"] .err { background: #3f1f1c; }
+html.nobre[data-theme="dark"] .bar button { box-shadow: 0 8px 22px rgba(0, 0, 0, .55); }
+html.nobre[data-theme="dark"] .sheet { border: 1px solid var(--line); border-bottom: 0; }
+
+/* o nome nunca encosta no botão de tema */
+@media (max-width: 520px) { .nobre .nb-head h1.brand { font-size: clamp(28px, 9.2vw, 40px); white-space: nowrap; } }
